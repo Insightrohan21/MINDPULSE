@@ -56,7 +56,7 @@ export default function Home(){
  <footer>MindPulse · A little more aware, a little more you. <span>Not a medical device · Not medical advice</span></footer></div></section><GeminiChat /></main>;
 }
 function WatchReadingsCard({telemetry,connected}:{telemetry?:Telemetry;connected:boolean}){
- const status=telemetry?.sensor_status??{};
+ const status:Record<string,boolean>=telemetry?.sensor_status??{};
  const value=(v:number|null|undefined,suffix="",digits=1)=>v==null?"—":Number(v).toFixed(digits)+suffix;
  return <section className="watch-readings-card">
   <div className="watch-readings-head"><div><small>LIVE DEVICE TELEMETRY</small><h3><Watch size={17}/> Watch readings</h3><p>{telemetry?telemetry.device_id:"Pair your MindPulse watch to start receiving readings."}</p></div><span className={connected?"watch-live":"watch-offline"}><i/>{connected?"Connected":"Offline"}</span></div>
@@ -75,7 +75,7 @@ function WatchReadingsCard({telemetry,connected}:{telemetry?:Telemetry;connected
 function WatchSyncPanel({telemetry,connected}:{telemetry:Telemetry[];connected:boolean}){
  const [pairing,setPairing]=useState(false),[token,setToken]=useState(""),[error,setError]=useState(""),[copied,setCopied]=useState(false),[origin,setOrigin]=useState("");
  useEffect(()=>{setOrigin(window.location.origin);},[]);
- const latest=telemetry[0],status=latest?.sensor_status??{};
+ const latest=telemetry[0],status:Record<string,boolean>=latest?.sensor_status??{};
  const value=(v:number|null|undefined,suffix="",digits=1)=>v==null?"—":Number(v).toFixed(digits)+suffix;
  async function pair(){
   setPairing(true);setError("");setToken("");setCopied(false);
