@@ -9,19 +9,8 @@ using (
   and token_hash = encode(extensions.digest(coalesce(current_setting('request.headers', true)::jsonb ->> 'x-device-token', ''), 'sha256'), 'hex')
 );
 
-drop policy if exists "Device token can update its own device" on public.watch_devices;
-create policy "Device token can update its own device"
-on public.watch_devices for update to anon
-using (
-  is_active
-  and device_id = coalesce(current_setting('request.headers', true)::jsonb ->> 'x-device-id', '')
-  and token_hash = encode(extensions.digest(coalesce(current_setting('request.headers', true)::jsonb ->> 'x-device-token', ''), 'sha256'), 'hex')
-)
-with check (
-  is_active
-  and device_id = coalesce(current_setting('request.headers', true)::jsonb ->> 'x-device-id', '')
-  and token_hash = encode(extensions.digest(coalesce(current_setting('request.headers', true)::jsonb ->> 'x-device-token', ''), 'sha256'), 'hex')
-);
+-- Device tokens are read-only; the API derives last-seen from telemetry rows.
+revoke update on public.watch_devices from anon;
 
 drop policy if exists "Device token can insert its own telemetry" on public.watch_telemetry;
 create policy "Device token can insert its own telemetry"
