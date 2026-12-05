@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
-import {Activity,Heart,CalendarCheck,Check,Plus,LogOut,UserRound,LayoutDashboard,Footprints,Camera,Save,Trash2,ChevronRight,BookOpen,MessageCircle,X,Send,History,RefreshCw,Watch,Wifi,Thermometer,Gauge,BatteryCharging,Signal,Copy,Cpu} from "lucide-react";
+import {Activity,Heart,CalendarCheck,Check,Plus,LogOut,UserRound,LayoutDashboard,Footprints,Camera,Save,Trash2,ChevronRight,BookOpen,MessageCircle,X,Send,History,RefreshCw,Watch,Wifi,Thermometer,Gauge,Copy,Cpu,ShieldCheck} from "lucide-react";
 import {ResponsiveContainer,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,AreaChart,Area} from "recharts";
 import {createClient} from "@/lib/supabase/client";
 type HR={id:number;bpm:number;spo2:number|null;recorded_at:string;source:string};
