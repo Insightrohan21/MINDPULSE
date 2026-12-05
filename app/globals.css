@@ -431,3 +431,19 @@ body{color:var(--mp-ink);-webkit-font-smoothing:antialiased;text-rendering:optim
   }
   .content header .header-user strong{font-size:9px;max-width:100px}
 }
+
+/* Live MindPulse watch pairing and telemetry */
+.watch-actions{display:flex;gap:10px;align-items:center;margin:14px 0}
+.watch-pair-token{margin-top:12px;padding:13px;border:1px solid #cbded0;border-radius:14px;background:#f7fbf8;display:grid;gap:7px;max-width:460px;overflow-wrap:anywhere}
+.watch-pair-token p{margin:0;font-size:12px}
+.watch-pair-token code{font-size:11px;word-break:break-all;background:#e9f2ec;padding:3px 5px;border-radius:5px}
+.watch-pair-token small{font-size:10px;color:#63786b;line-height:1.5}
+.watch-error{color:#a33b43!important;font-size:12px!important}
+.watch-live-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;color:#65786b;font-size:10px}
+.watch-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.watch-live-grid article{background:rgba(255,255,255,.78);border:1px solid #dce9df;border-radius:13px;padding:13px;min-width:0}
+.watch-live-grid article small{display:block;color:#6b8073;font-size:9px;font-weight:800;letter-spacing:.08em;margin-bottom:7px}
+.watch-live-grid article strong{display:block;color:#294b38;font-size:20px;overflow-wrap:anywhere}
+.watch-sensor-status{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;color:#526b5b;font-size:10px}
+.watch-sensor-status strong{width:100%;font-size:11px;color:#294b38}
+@media(max-width:650px){.watch-live-grid{gap:7px}.watch-live-grid article{padding:10px}.watch-live-grid article strong{font-size:17px}}
