@@ -43,14 +43,14 @@ export async function POST(_request: NextRequest) {
     let deviceId = existing?.device_id as string | undefined;
     if (deviceId) {
       const { error } = await supabase.from("watch_devices")
-        .update({ token_hash: tokenHash, last_seen_at: null, battery_percent: null, wifi_rssi: null, sensor_status: {} })
+        .update({ token_hash: tokenHash, last_seen_at: null, is_active: true })
         .eq("device_id", deviceId)
         .eq("user_id", user.id);
       if (error) return NextResponse.json({ error: "Could not refresh the watch pairing." }, { status: 500 });
     } else {
       deviceId = "MP-S3-" + randomBytes(4).toString("hex").toUpperCase();
       const { error } = await supabase.from("watch_devices").insert({
-        device_id: deviceId, user_id: user.id, token_hash: tokenHash
+        device_id: deviceId, user_id: user.id, token_hash: tokenHash, device_name: "MindPulse ESP32-S3", is_active: true
       });
       if (error) return NextResponse.json({ error: "Could not create watch pairing." }, { status: 500 });
     }
