@@ -43,6 +43,8 @@ export async function POST(request: NextRequest) {
     const spo2 = body.spo2 == null ? null : body.spo2;
     const temperature = body.temperature_c == null ? null : body.temperature_c;
     const pressure = body.pressure_hpa == null ? null : body.pressure_hpa;
+    const humidity = body.humidity_percent == null ? null : body.humidity_percent;
+    const wifiConnected = typeof body.wifi_connected === "boolean" ? body.wifi_connected : true;
     const battery = body.battery_percent == null ? null : body.battery_percent;
     const wifi = body.wifi_rssi == null ? null : body.wifi_rssi;
 
@@ -65,6 +67,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid Wi-Fi signal value." }, { status: 400 });
     }
 
+    if (humidity !== null && !validNumber(humidity, 0, 100)) {
+      return NextResponse.json({ error: "Invalid humidity value." }, { status: 400 });
+    }
     const sensorStatus = body.sensor_status && typeof body.sensor_status === "object" && !Array.isArray(body.sensor_status)
       ? body.sensor_status : {};
     const firmwareVersion = typeof body.firmware_version === "string" ? body.firmware_version.slice(0, 40) : null;
@@ -74,9 +79,11 @@ export async function POST(request: NextRequest) {
       bpm,
       spo2,
       temperature_c: temperature,
+      humidity_percent: humidity,
       pressure_hpa: pressure,
       battery_percent: battery,
       wifi_rssi: wifi,
+      wifi_connected: wifiConnected,
       firmware_version: firmwareVersion,
       sensor_status: sensorStatus
     };
@@ -99,10 +106,8 @@ export async function POST(request: NextRequest) {
 
     const { error: updateError } = await supabase.from("watch_devices").update({
       last_seen_at: new Date().toISOString(),
-      battery_percent: battery,
-      wifi_rssi: wifi,
-      firmware_version: firmwareVersion,
-      sensor_status: sensorStatus
+      is_active: true,
+      firmware_version: firmwareVersion
     }).eq("device_id", device.device_id);
     if (updateError) {
       console.error("MindPulse watch status update error:", updateError.message);
