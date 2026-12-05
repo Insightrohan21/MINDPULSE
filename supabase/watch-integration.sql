@@ -218,3 +218,7 @@ begin
   return jsonb_build_object('ok', true, 'id', v_id, 'received_at', v_received_at);
 end;
 $function$;
+
+-- Device telemetry uses a random per-device token; browser users cannot call this RPC.
+revoke execute on function public.record_watch_telemetry(text, text, jsonb) from public, authenticated;
+grant execute on function public.record_watch_telemetry(text, text, jsonb) to anon;
