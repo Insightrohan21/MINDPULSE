@@ -39,7 +39,8 @@ export async function POST(request: NextRequest) {
     if (typeof payload.wifi_connected !== "boolean") payload.wifi_connected = false;
 
     const supabase = createClient(url, key, {
-      auth: { autoRefreshToken: false, persistSession: false }
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { "x-device-id": deviceId, "x-device-token": token } }
     });
 
     // The existing database RPC verifies SHA-256(device token), enforces sensor
