@@ -70,7 +70,7 @@ function WatchCard({name,userId}:{name:string;userId:string}){
  const title=owner.toLowerCase().endsWith("s")?owner+"' Watch":owner+"'s Watch";
  const refresh=useCallback(async()=>{
   const s=createClient();if(!s)return;
-  const {data:dev,error}=await s.from("watch_devices").select("device_id,device_name,is_active,last_seen_at,firmware_version").eq("user_id",userId).maybeSingle();
+  const {data:dev,error}=await s.from("watch_devices").select("device_id,device_name,is_active,last_seen_at,firmware_version").eq("user_id",userId).order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(error){setWatchError(error.message);return;}
   setDevice(dev??null);
   if(dev){const {data,error:telemetryError}=await s.from("watch_telemetry").select("bpm,spo2,temperature_c,humidity_percent,pressure_hpa,battery_percent,wifi_rssi,wifi_connected,firmware_version,sensor_status,recorded_at").eq("user_id",userId).order("recorded_at",{ascending:false}).limit(1).maybeSingle();if(!telemetryError)setLatest(data??null);}
