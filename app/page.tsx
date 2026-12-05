@@ -55,6 +55,60 @@ export default function Home(){
  {tab==="journal"&&<><article className="panel"><div className="panel-title"><BookOpen size={17}/> Daily journal</div><p>Save a private reflection and mood to your account.</p><label className="field-label">Mood<select value={journalMood} onChange={e=>setJournalMood(e.target.value)}><option>Great</option><option>Good</option><option>Okay</option><option>Low</option><option>Stressed</option></select></label><label className="field-label">Your note<textarea rows={4} value={journalText} onChange={e=>setJournalText(e.target.value)} placeholder="What is on your mind today?"/></label><button className="primary compact" onClick={addJournal}>Save journal entry</button></article><article className="panel"><div className="panel-title">Recent entries</div>{journal.length?journal.map(j=><div className="journal-entry" key={j.id}><small>{new Date(j.created_at).toLocaleString("en-IN")} · {j.mood??"No mood"}</small><p>{j.body}</p></div>):<Empty text="No journal entries yet"/>}</article><article className="panel ai-insight-panel"><div className="panel-title">✦ AI Growth Insights</div><p>When you tap Analyze, your recent journal notes, moods, tasks and activity summaries are sent to Google Gemini to create a private, non-medical reflection. Nothing is sent until you press the button.</p><button className="primary compact" disabled={insightLoading} onClick={generateInsights}>{insightLoading?"Analyzing…":"Analyze my progress"}</button>{insight&&<div className="ai-insight-result"><div className="ai-score"><strong>{insight.growthIndex}/100</strong><small>Reflective Growth Index</small></div><p>{insight.summary}</p><small className="insight-label">MOOD REFLECTION</small><p>{insight.moodReflection}</p>{insight.strengths.length>0&&<><small className="insight-label">STRENGTHS</small><ul>{insight.strengths.map((s,i)=><li key={i}>{s}</li>)}</ul></>}<small className="insight-label">NEXT STEP</small><p>{insight.nextStep}</p></div>}<small className="ai-note">A coaching reflection only—not a medical or mental-health assessment.</small></article></>} {tab==="profile"&&<article className="panel profile-panel"><div className="panel-title"><UserRound size={17}/> Profile & settings</div><p>Update your details and profile photo.</p><div className="avatar-row"><div className="avatar">{photo?<img src={photo} alt="Profile"/>:<UserRound size={34}/>}</div><div><strong>{profile.full_name||"Your profile"}</strong><small>JPG, PNG or WebP · maximum 5 MB</small><label className="upload-button"><Camera size={14}/> Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>upload(e.target.files?.[0])}/></label></div></div><div className="form-grid profile-fields"><label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})}/></label><label>Email<input value={user.email??""} disabled/></label><label>Age<input type="number" min="1" max="120" value={profile.age} onChange={e=>setProfile({...profile,age:e.target.value})}/></label><label>City<input value={profile.city} onChange={e=>setProfile({...profile,city:e.target.value})}/></label></div><label className="field-label">About you<textarea rows={3} value={profile.bio} onChange={e=>setProfile({...profile,bio:e.target.value})}/></label><button className="primary compact" disabled={saving} onClick={saveProfile}><Save size={14}/> {saving?"Saving…":"Save profile"}</button></article>}
  <footer>MindPulse · A little more aware, a little more you. <span>Not a medical device · Not medical advice</span></footer></div></section><GeminiChat /></main>;
 }
+function WatchReadingsCard({telemetry,connected}:{telemetry?:Telemetry;connected:boolean}){
+ const status=telemetry?.sensor_status??{};
+ const value=(v:number|null|undefined,suffix="",digits=1)=>v==null?"—":Number(v).toFixed(digits)+suffix;
+ return <section className="watch-readings-card">
+  <div className="watch-readings-head"><div><small>LIVE DEVICE TELEMETRY</small><h3><Watch size={17}/> Watch readings</h3><p>{telemetry?telemetry.device_id:"Pair your MindPulse watch to start receiving readings."}</p></div><span className={connected?"watch-live":"watch-offline"}><i/>{connected?"Connected":"Offline"}</span></div>
+  <div className="watch-readings-grid">
+   <article><Heart size={16}/><small>Heart rate</small><strong>{value(telemetry?.bpm," BPM",0)}</strong></article>
+   <article><Activity size={16}/><small>SpO₂</small><strong>{value(telemetry?.spo2,"%")}</strong></article>
+   <article><Thermometer size={16}/><small>Temperature</small><strong>{value(telemetry?.temperature_c," °C")}</strong></article>
+   <article><Gauge size={16}/><small>Pressure</small><strong>{value(telemetry?.pressure_hpa," hPa")}</strong></article>
+  </div>
+  <div className="watch-readings-foot"><span>Last received: {telemetry?new Date(telemetry.received_at).toLocaleString("en-IN"):"No telemetry yet"}</span><span>{telemetry?.wifi_rssi!=null?"Wi-Fi "+telemetry.wifi_rssi+" dBm":"Wi-Fi signal unavailable"}</span></div>
+  {telemetry&&<div className="watch-sensor-flags">{["max30102","bmp280","bma400"].map(k=><span key={k} className={status[k]?"sensor-ready":"sensor-missing"}><i/>{k.toUpperCase()} {status[k]?"Ready":"Not detected"}</span>)}</div>}
+ </section>;
+}
+function WatchSyncPanel({telemetry,connected}:{telemetry:Telemetry[];connected:boolean}){
+ const [pairing,setPairing]=useState(false),[token,setToken]=useState(""),[error,setError]=useState(""),[copied,setCopied]=useState(false);
+ const latest=telemetry[0],status=latest?.sensor_status??{};
+ const value=(v:number|null|undefined,suffix="",digits=1)=>v==null?"—":Number(v).toFixed(digits)+suffix;
+ async function pair(){
+  setPairing(true);setError("");setToken("");setCopied(false);
+  try{
+   const response=await fetch("/api/watch/pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device_id:"MINDPULSE-ESP32-01",device_name:"MindPulse Watch"})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Could not pair watch.");
+   setToken(data.token);
+  }catch(e){setError(e instanceof Error?e.message:"Could not pair watch.");}
+  finally{setPairing(false);}
+ }
+ async function copyToken(){
+  try{await navigator.clipboard.writeText(token);setCopied(true);}catch{setError("Clipboard access was blocked. Select and copy the token manually.");}
+ }
+ return <div className="watch-sync-page">
+  <section className="panel watch-sync-hero"><div><small>DEVICE CONNECTION</small><h2>MindPulse Watch Sync</h2><p>Securely pair your ESP32 watch and view sensor telemetry as it reaches your account.</p><span className={connected?"watch-live":"watch-offline"}><i/>{connected?"Receiving data":"No recent heartbeat"}</span></div><div className="watch-sync-icon"><Watch size={42}/><span><Wifi size={16}/></span></div></section>
+  <div className="metrics watch-metrics">
+   <article><small>Heart rate</small><strong>{value(latest?.bpm," BPM",0)}</strong><span>{status.max30102?"MAX30102 detected":"Sensor unavailable"}</span></article>
+   <article><small>SpO₂ estimate</small><strong>{value(latest?.spo2,"%")}</strong><span>Only shown when firmware sends a valid estimate</span></article>
+   <article><small>Temperature</small><strong>{value(latest?.temperature_c," °C")}</strong><span>Environmental sensor reading</span></article>
+   <article><small>Pressure</small><strong>{value(latest?.pressure_hpa," hPa")}</strong><span>BMP280 pressure reading</span></article>
+   <article><small>Battery</small><strong>{value(latest?.battery_percent,"% ",0)}</strong><span>Only if battery monitor is configured</span></article>
+   <article><small>Wi-Fi signal</small><strong>{latest?.wifi_rssi!=null?latest.wifi_rssi+" dBm":"—"}</strong><span>{latest?.wifi_connected?"Connected":"Unavailable"}</span></article>
+  </div>
+  <div className="watch-sync-columns">
+   <section className="panel watch-pair-panel"><div className="panel-title"><ShieldCheck size={17}/> Secure device pairing</div><p>Generate a one-time device token for your ESP32. Generating a new token replaces the previous token for this device.</p><button className="primary compact" disabled={pairing} onClick={pair}>{pairing?"Generating…":"Generate pairing token"}</button>
+    {token&&<div className="pair-token-box"><small>ONE-TIME DEVICE TOKEN · COPY NOW</small><code>{token}</code><button className="primary compact" onClick={copyToken}><Copy size={14}/>{copied?"Copied":"Copy token"}</button><p>Paste this value into <code>DEVICE_TOKEN</code> in your ESP32 firmware. Do not upload the token to GitHub or share it.</p></div>}
+    {error&&<p className="message">{error}</p>}
+    <div className="firmware-endpoint"><small>FIRMWARE API ENDPOINT</small><code>{typeof window!=="undefined"?window.location.origin:""}/api/watch/telemetry</code></div>
+   </section>
+   <section className="panel watch-sensor-panel"><div className="panel-title"><Cpu size={17}/> Sensor diagnostics</div><p>Reported by the ESP32 firmware; these flags show detection, not measurement accuracy.</p>{[{key:"max30102",label:"MAX30102 · Pulse / SpO₂"},{key:"bmp280",label:"BMP280 · Temperature / pressure"},{key:"bma400",label:"BMA400 · Movement"}].map(x=><div className="sensor-row" key={x.key}><span>{x.label}</span><b className={status[x.key]?"sensor-ready":"sensor-missing"}><i/>{status[x.key]?"Detected":"Not detected"}</b></div>)}<div className="sensor-row"><span>Firmware version</span><b>{latest?.firmware_version||"Not reported"}</b></div><div className="sensor-row"><span>Last sync</span><b>{latest?new Date(latest.received_at).toLocaleString("en-IN"):"No data yet"}</b></div><div className="sensor-row"><span>Activity / steps</span><b>{latest?.steps!=null?latest.steps+" steps":latest?.activity_state||"Not reported"}</b></div></section>
+  </div>
+  <section className="panel watch-history-panel"><div className="panel-title"><History size={17}/> Recent device readings <span className="task-count">{telemetry.length} loaded</span></div>{telemetry.length?telemetry.slice(0,20).map(row=><div className="data-row" key={row.id}><span>{new Date(row.received_at).toLocaleString("en-IN")}</span><strong>{row.bpm!=null?row.bpm+" BPM":row.temperature_c!=null?value(row.temperature_c," °C"):"Heartbeat"}</strong><small>{[row.spo2!=null?"SpO₂ "+row.spo2+"%":null,row.pressure_hpa!=null?value(row.pressure_hpa," hPa"):null,row.wifi_rssi!=null?"Wi-Fi "+row.wifi_rssi+" dBm":null].filter(Boolean).join(" · ")||"No sensor values in this packet"}</small></div>):<Empty text="No watch telemetry received yet"/>}</section>
+  <p className="watch-medical-note">MindPulse readings are prototype wellness signals, not medical measurements or a diagnosis. BMP280 temperature and pressure are environmental readings, not body temperature or blood pressure.</p>
+ </div>;
+}
 function GeminiChat(){
  type Message={role:"user"|"assistant";content:string};
  const [open,setOpen]=useState(false),[messages,setMessages]=useState<Message[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[editIndex,setEditIndex]=useState<number|null>(null),[editText,setEditText]=useState("");
