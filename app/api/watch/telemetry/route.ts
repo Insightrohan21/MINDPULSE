@@ -118,10 +118,6 @@ export async function POST(request: NextRequest) {
       if (heartError) console.error("MindPulse heart reading insert failed:", heartError.message);
     }
 
-    await supabase.from("watch_devices")
-      .update({ last_seen_at: now, firmware_version: firmwareVersion })
-      .eq("device_id", deviceId);
-
     return NextResponse.json({
       ok: true,
       device_id: deviceId,
