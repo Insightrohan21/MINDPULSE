@@ -69,7 +69,7 @@ function WatchReadingsCard({telemetry,connected}:{telemetry?:Telemetry;connected
    <article><Activity size={16}/><small>Steps</small><strong>{value(telemetry?.steps,"",0)}</strong></article>
   </div>
   <div className="watch-readings-foot"><span>Last received: {telemetry?new Date(telemetry.received_at).toLocaleString("en-IN"):"No telemetry yet"}</span><span>{telemetry?.wifi_rssi!=null?"Wi-Fi "+telemetry.wifi_rssi+" dBm":"Wi-Fi signal unavailable"}</span></div>
-  {telemetry&&<div className="watch-sensor-flags">{["max30102","bmp280","bma400"].map(k=><span key={k} className={status[k]?"sensor-ready":"sensor-missing"}><i/>{k.toUpperCase()} {status[k]?"Ready":"Not detected"}</span>)}</div>}
+  {telemetry&&<div className="watch-sensor-flags">{["max30100","bme280","bma400"].map(k=><span key={k} className={status[k]?"sensor-ready":"sensor-missing"}><i/>{k.toUpperCase()} {status[k]?"Ready":"Not detected"}</span>)}</div>}
  </section>;
 }
 function WatchSyncPanel({telemetry,connected}:{telemetry:Telemetry[];connected:boolean}){
@@ -93,10 +93,10 @@ function WatchSyncPanel({telemetry,connected}:{telemetry:Telemetry[];connected:b
  return <div className="watch-sync-page">
   <section className="panel watch-sync-hero"><div><small>DEVICE CONNECTION</small><h2>MindPulse Watch Sync</h2><p>Securely pair your ESP32 watch and view sensor telemetry as it reaches your account.</p><span className={connected?"watch-live":"watch-offline"}><i/>{connected?"Receiving data":"No recent heartbeat"}</span></div><div className="watch-sync-icon"><Watch size={42}/><span><Wifi size={16}/></span></div></section>
   <div className="metrics watch-metrics">
-   <article><small>Heart rate</small><strong>{value(latest?.bpm," BPM",0)}</strong><span>{status.max30102?"MAX30102 detected":"Sensor unavailable"}</span></article>
+   <article><small>Heart rate</small><strong>{value(latest?.bpm," BPM",0)}</strong><span>{status.max30100?"MAX30100 detected":"Sensor unavailable"}</span></article>
    <article><small>SpO₂ estimate</small><strong>{value(latest?.spo2,"%")}</strong><span>Only shown when firmware sends a valid estimate</span></article>
    <article><small>Temperature</small><strong>{value(latest?.temperature_c," °C")}</strong><span>Environmental sensor reading</span></article>
-   <article><small>Pressure</small><strong>{value(latest?.pressure_hpa," hPa")}</strong><span>BMP280 pressure reading</span></article>
+   <article><small>Pressure</small><strong>{value(latest?.pressure_hpa," hPa")}</strong><span>BME280 pressure reading</span></article>
    <article><small>Battery</small><strong>{value(latest?.battery_percent,"% ",0)}</strong><span>Only if battery monitor is configured</span></article>
    <article><small>Wi-Fi signal</small><strong>{latest?.wifi_rssi!=null?latest.wifi_rssi+" dBm":"—"}</strong><span>{latest?.wifi_connected?"Connected":"Unavailable"}</span></article>
    <article><small>Humidity</small><strong>{value(latest?.humidity_percent,"%")}</strong><span>Only if a humidity sensor is attached</span></article>
@@ -109,10 +109,10 @@ function WatchSyncPanel({telemetry,connected}:{telemetry:Telemetry[];connected:b
     {error&&<p className="message">{error}</p>}
     <div className="firmware-endpoint"><small>FIRMWARE API ENDPOINT</small><code>{origin}/api/watch/telemetry</code></div>
    </section>
-   <section className="panel watch-sensor-panel"><div className="panel-title"><Cpu size={17}/> Sensor diagnostics</div><p>Reported by the ESP32 firmware; these flags show detection, not measurement accuracy.</p>{[{key:"max30102",label:"MAX30102 · Pulse / SpO₂"},{key:"bmp280",label:"BMP280 · Temperature / pressure"},{key:"bma400",label:"BMA400 · Movement"}].map(x=><div className="sensor-row" key={x.key}><span>{x.label}</span><b className={status[x.key]?"sensor-ready":"sensor-missing"}><i/>{status[x.key]?"Detected":"Not detected"}</b></div>)}<div className="sensor-row"><span>Firmware version</span><b>{latest?.firmware_version||"Not reported"}</b></div><div className="sensor-row"><span>Last sync</span><b>{latest?new Date(latest.received_at).toLocaleString("en-IN"):"No data yet"}</b></div><div className="sensor-row"><span>Activity / steps</span><b>{latest?.steps!=null?latest.steps+" steps":latest?.activity_state||"Not reported"}</b></div><div className="sensor-row"><span>Accelerometer (X / Y / Z)</span><b>{latest?[latest.accel_x,latest.accel_y,latest.accel_z].map(v=>v==null?"—":Number(v).toFixed(2)).join(" / "):"—"}</b></div></section>
+   <section className="panel watch-sensor-panel"><div className="panel-title"><Cpu size={17}/> Sensor diagnostics</div><p>Reported by the ESP32 firmware; these flags show detection, not measurement accuracy.</p>{[{key:"max30100",label:"MAX30100 · Pulse / SpO₂"},{key:"bme280",label:"BME280 · Temperature / pressure"},{key:"bma400",label:"BMA400 · Movement"}].map(x=><div className="sensor-row" key={x.key}><span>{x.label}</span><b className={status[x.key]?"sensor-ready":"sensor-missing"}><i/>{status[x.key]?"Detected":"Not detected"}</b></div>)}<div className="sensor-row"><span>Firmware version</span><b>{latest?.firmware_version||"Not reported"}</b></div><div className="sensor-row"><span>Last sync</span><b>{latest?new Date(latest.received_at).toLocaleString("en-IN"):"No data yet"}</b></div><div className="sensor-row"><span>Activity / steps</span><b>{latest?.steps!=null?latest.steps+" steps":latest?.activity_state||"Not reported"}</b></div><div className="sensor-row"><span>Accelerometer (X / Y / Z)</span><b>{latest?[latest.accel_x,latest.accel_y,latest.accel_z].map(v=>v==null?"—":Number(v).toFixed(2)).join(" / "):"—"}</b></div></section>
   </div>
   <section className="panel watch-history-panel"><div className="panel-title"><History size={17}/> Recent device readings <span className="task-count">{telemetry.length} loaded</span></div>{telemetry.length?telemetry.slice(0,20).map(row=><div className="data-row" key={row.id}><span>{new Date(row.received_at).toLocaleString("en-IN")}</span><strong>{row.bpm!=null?row.bpm+" BPM":row.temperature_c!=null?value(row.temperature_c," °C"):"Heartbeat"}</strong><small>{[row.spo2!=null?"SpO₂ "+row.spo2+"%":null,row.pressure_hpa!=null?value(row.pressure_hpa," hPa"):null,row.wifi_rssi!=null?"Wi-Fi "+row.wifi_rssi+" dBm":null].filter(Boolean).join(" · ")||"No sensor values in this packet"}</small></div>):<Empty text="No watch telemetry received yet"/>}</section>
-  <p className="watch-medical-note">MindPulse readings are prototype wellness signals, not medical measurements or a diagnosis. BMP280 temperature and pressure are environmental readings, not body temperature or blood pressure.</p>
+  <p className="watch-medical-note">MindPulse readings are prototype wellness signals, not medical measurements or a diagnosis. BME280 temperature and pressure are environmental readings, not body temperature or blood pressure.</p>
  </div>;
 }
 function GeminiChat(){
